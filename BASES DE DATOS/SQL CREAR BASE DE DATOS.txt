@@ -1,0 +1,126 @@
+--
+-- 1. CREACIÓN DE LA BASE DE DATOS
+--
+CREATE DATABASE IF NOT EXISTS `ticketpro`
+    DEFAULT CHARACTER SET utf8mb4
+    DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE `ticketpro`;
+
+--
+-- 2. TABLA `usuarios`
+-- Almacena los datos personales de los clientes.
+--
+CREATE TABLE `usuarios` (
+    `id_usuario` INT PRIMARY KEY AUTO_INCREMENT,
+    `nombre` VARCHAR(100) NOT NULL,
+    `apellidos` VARCHAR(150) NOT NULL,
+    `email` VARCHAR(255) NOT NULL UNIQUE,
+    `password_hash` VARCHAR(255) NOT NULL,
+    `telefono` VARCHAR(20),
+    `fecha_registro` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `ultima_conexion` DATETIME,
+    `activo` BOOLEAN NOT NULL DEFAULT TRUE,
+    `rol` VARCHAR(50) NOT NULL DEFAULT 'cliente'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 3. TABLA `localizaciones`
+-- Almacena los detalles de los lugares de los eventos (ej. estadios, teatros).
+--
+CREATE TABLE `localizaciones` (
+    `id_localizacion` INT PRIMARY KEY AUTO_INCREMENT,
+    `nombre_localizacion` VARCHAR(255) NOT NULL,
+    `direccion` VARCHAR(255) NOT NULL,
+    `ciudad` VARCHAR(100) NOT NULL,
+    `provincia` VARCHAR(100) NOT NULL,
+    `pais` VARCHAR(100) NOT NULL,
+    `capacidad` INT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 4. TABLA `eventos`
+-- Almacena la información general de los eventos (ej. un concierto, una obra de teatro).
+--
+CREATE TABLE `eventos` (
+    `id_evento` INT PRIMARY KEY AUTO_INCREMENT,
+    `nombre_evento` VARCHAR(255) NOT NULL,
+    `descripcion` TEXT,
+    `categoria` VARCHAR(50),
+    `artista_o_grupo` VARCHAR(255),
+    `duracion_minutos` INT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 5. TABLA `sesiones_evento`
+-- Almacena cada instancia específica de un evento (una función en un lugar y fecha concretos).
+--
+CREATE TABLE `sesiones_evento` (
+    `id_sesion` INT PRIMARY KEY AUTO_INCREMENT,
+    `id_evento` INT NOT NULL,
+    `id_localizacion` INT NOT NULL,
+    `fecha_hora_sesion` DATETIME NOT NULL,
+    `precio_base` DECIMAL(10, 2) NOT NULL,
+    `entradas_disponibles` INT NOT NULL,
+    `estado_sesion` VARCHAR(20) NOT NULL DEFAULT 'A la venta',
+    FOREIGN KEY (`id_evento`) REFERENCES `eventos`(`id_evento`) ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (`id_localizacion`) REFERENCES `localizaciones`(`id_localizacion`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 6. TABLA `reservas`
+-- Almacena los detalles de la transacción de compra completa.
+--
+CREATE TABLE `reservas` (
+    `id_reserva` INT PRIMARY KEY AUTO_INCREMENT,
+    `id_cliente` INT NOT NULL,
+    `id_sesion` INT NOT NULL,
+    `fecha_hora_compra` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `monto_total_pagado` DECIMAL(10, 2) NOT NULL,
+    `estado_reserva` VARCHAR(20) NOT NULL DEFAULT 'Pendiente',
+    `metodo_pago` VARCHAR(50),
+    `referencia_pago` VARCHAR(255),
+    FOREIGN KEY (`id_cliente`) REFERENCES `usuarios`(`id_usuario`) ON DELETE RESTRICT ON UPDATE CASCADE,
+    FOREIGN KEY (`id_sesion`) REFERENCES `sesiones_evento`(`id_sesion`) ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 7. TABLA `entradas`
+-- Almacena cada ticket individual comprado, vinculado a una reserva.
+--
+CREATE TABLE `entradas` (
+    `id_entrada` INT PRIMARY KEY AUTO_INCREMENT,
+    `id_reserva` INT NOT NULL,
+    `numero_asiento` VARCHAR(10),
+    `codigo_barras_qr` VARCHAR(255) UNIQUE,
+    `precio_unitario` DECIMAL(10, 2) NOT NULL,
+    `estado_entrada` VARCHAR(20) NOT NULL DEFAULT 'Válida',
+    `fecha_uso` DATETIME,
+    FOREIGN KEY (`id_reserva`) REFERENCES `reservas`(`id_reserva`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+--
+-- 8. TABLA `direcciones`
+-- Almacena las direcciones de los usuarios, permitiendo múltiples direcciones por cliente.
+--
+CREATE TABLE `direcciones` (
+    `id_direccion` INT PRIMARY KEY AUTO_INCREMENT,
+    `id_usuario` INT NOT NULL,
+    `tipo_direccion` VARCHAR(50), -- Ej. 'Envío', 'Facturación'
+    `nombre_completo` VARCHAR(200),
+    `calle` VARCHAR(255) NOT NULL,
+    `numero_exterior` VARCHAR(20),
+    `numero_interior` VARCHAR(20),
+    `codigo_postal` VARCHAR(20) NOT NULL,
+    `ciudad` VARCHAR(100) NOT NULL,
+    `provincia` VARCHAR(100) NOT NULL,
+    `pais` VARCHAR(100) NOT NULL,
+    `telefono` VARCHAR(20),
+    FOREIGN KEY (`id_usuario`) REFERENCES `usuarios`(`id_usuario`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

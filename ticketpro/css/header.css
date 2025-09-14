@@ -1,0 +1,100 @@
+   /* Estilos básicos para la cabecera */
+    .main-header {
+        background-color: #16AAE2;
+        color: #fff;
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+
+    .main-header .logo img {
+        width: 150px;
+    }
+    
+    .main-header .enlaces_menu {
+        list-style: none;
+        display: flex;
+        gap: 25px;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .main-header .enlaces_menu a {
+        color: #000000;
+        text-decoration: none;
+        font-size: 19px;
+        padding: 5px;
+        transition: color 0.3s;
+        font-weight: 600;
+    }
+
+    .main-header .enlaces_menu a:hover {
+        color: #ffffff; /* Color verde de Ticketmaster */
+    }
+
+    /* Estilos para el formulario de búsqueda */
+    .main-header .busqueda {
+        display: flex;
+        align-items: center;
+        position: relative;
+    }
+    
+    .main-header .busqueda input[type="text"] {
+        border: none;
+        padding: 8px 10px;
+        border-radius: 5px;
+        width: 250px;
+        background-color: #ffffff;
+        color: #000000;
+    }
+    
+    .main-header .busqueda button {
+        background-color: transparent;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+        position: absolute;
+        right: 10px;
+    }
+    
+    /* Estilos para el menú de usuario y botón de venta */
+    .main-header .usuario {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .main-header .usuario a {
+        color: #000000;
+        text-decoration: none;
+        font-size: 19px;
+        transition: color 0.3s;
+        font-weight: 600;
+    }
+    
+    .main-header .usuario .acceso:hover {
+        color: #ffffff;
+    }
+    
+    .main-header .usuario .boton_vender {
+        background-color: #66c1e2;
+        color: #0d0d0d;
+        font-weight: bold;
+        padding: 12px 15px;
+        border-radius: 20px;
+        text-decoration: none;
+    }
+
+    .main-header .usuario .boton_vender:hover {
+        color:#ffffff;
+    }
+
+    .fechas {
+         display: flex;            
+        flex-direction: column;  
+        align-items: flex-end;    
+    }
